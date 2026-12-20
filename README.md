@@ -1,0 +1,38 @@
+# nas-text-editor
+
+External application for the NAS launcher that opens, changes and creates plain text files, such as
+txt, md, csv, ini or yaml. It is deliberately simple, with no formatting and no editing commands
+beyond those of the browser.
+
+- **New**, **Open**, **Save** and **Save as**, with the file picker of the NAS. `Ctrl+O`, `Ctrl+S` and `Ctrl+Shift+S` do the same, also with `Cmd`.
+- A double click on a text file in File Manager opens it here.
+- The status bar shows line, column, characters, line endings and encoding. `Tab` writes a tab and `Shift+Tab` leaves the text.
+- Encoding (UTF-8, UTF-16 with a mark, Windows-1252) and line endings stay those of the file. A file whose encoding lacks a character just written is saved as UTF-8, and the status bar says so.
+- A file changed on the NAS after it was opened is overwritten only after a confirmation. **Save as** never replaces an existing file.
+- Text not saved yet stays in the browser tab, so closing the application or reloading the launcher does not lose it. Closing the browser tab does, after a warning.
+
+Files can be up to 5 MB. A file that is not text is refused. A file with mixed line endings is saved
+with the one most lines use.
+
+## Local start
+
+Requires Node.js 24, pnpm and Rust/Cargo.
+
+```bash
+pnpm install
+pnpm run build
+pnpm run backend:dev
+```
+
+In a second terminal:
+
+```bash
+pnpm run dev
+```
+
+Vite serves the UI on `http://127.0.0.1:1420/`. The backend serves only the interface and `/health`.
+Files and picker come from the launcher and File Manager, so outside the launcher a text can be
+written but not opened or saved.
+
+For structure, tests and checks see [DEVELOPMENT.md](DEVELOPMENT.md). The contract with the launcher
+is in [APPS.md](APPS.md); packaging and release are in [NAS.md](NAS.md).
