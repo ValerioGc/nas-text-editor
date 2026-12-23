@@ -2,6 +2,12 @@
 
 All notable changes to nas-text-editor are documented in this file.
 
+## [0.9.1]
+
+### Changed
+
+- Rename TextArea component to EditorText and update related references test: add unit tests for EditorText component functionality fix: improve joinPath function to handle trailing slashes correctly.
+
 ## [0.9.0]
 
 - Initial release of nas-text-editor.
