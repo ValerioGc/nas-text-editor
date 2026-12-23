@@ -14,7 +14,11 @@ export function folderLabel(folder: string): string {
 }
 
 export function joinPath(folder: string, name: string): string {
-  return `${folder.replace(/\/+$/, '')}/${name}`;
+  let end = folder.length;
+  while (end > 0 && folder[end - 1] === '/') {
+    end -= 1;
+  }
+  return `${folder.slice(0, end)}/${name}`;
 }
 
 /** Whether a name is one a file can have */

@@ -12,7 +12,7 @@ The application has no access to the disks. `src/services/files.ts` calls File M
 
 `src/composables/useDocument.ts` holds the open file and decides when to ask before losing something. `src/utils/textFormat.ts` turns bytes into text and back without changing what was not edited. `src/services/draft.ts` keeps the unsaved text in `sessionStorage`, because the launcher removes the frame of a closed application without asking it.
 
-`TextArea.vue` writes a tab with `document.execCommand`, deprecated but still the only way to insert text that the browser can undo.
+`EditorText.vue` writes a tab with `document.execCommand`, deprecated but still the only way to insert text that the browser can undo.
 
 The FE tests are in `src/tests/unit`, `component`, `scripts`, `e2e`, with sub-paths mirroring `src/`. The Rust tests are in `backend/axum/tests/unit` or `integration` when present.
 

@@ -7,6 +7,7 @@ it('splits and joins the logical paths of the NAS', () => {
   expect(folderOf('/notes.txt')).toBe('/');
   expect(joinPath('/disk/docs', 'a.txt')).toBe('/disk/docs/a.txt');
   expect(joinPath('/', 'a.txt')).toBe('/a.txt');
+  expect(joinPath('/disk/docs//', 'a.txt')).toBe('/disk/docs/a.txt');
 });
 
 it('shows a folder without the identifier of its disk', () => {

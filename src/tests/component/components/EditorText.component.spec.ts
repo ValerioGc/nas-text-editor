@@ -1,10 +1,10 @@
 import { mount } from '@vue/test-utils';
 import { afterEach, expect, it, vi } from 'vitest';
 import { nextTick } from 'vue';
-import TextArea from '@/components/TextArea.vue';
+import EditorText from '@/components/EditorText.vue';
 
 function open(text = 'one\ntwo\nthree') {
-  return mount(TextArea, {
+  return mount(EditorText, {
     attachTo: document.body,
     props: { text, label: 'Contenuto', wrap: true, caret: { line: 1, column: 1 } },
   });

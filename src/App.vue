@@ -5,7 +5,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import EditorStatus from '@/components/EditorStatus.vue';
 import EditorToolbar from '@/components/EditorToolbar.vue';
 import SaveAsDialog from '@/components/SaveAsDialog.vue';
-import TextArea from '@/components/TextArea.vue';
+import EditorText from '@/components/EditorText.vue';
 import { useDocument } from '@/composables/useDocument';
 import { useNasLauncherContext } from '@/composables/useNasLauncherContext';
 import { useI18n } from '@/i18n';
@@ -96,7 +96,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut));
       @save-as="startNaming"
     />
 
-    <TextArea v-model:caret="caret" :text="text" :label="t.content" :wrap="wrap" @edit="edit" />
+    <EditorText v-model:caret="caret" :text="text" :label="t.content" :wrap="wrap" @edit="edit" />
 
     <EditorStatus
       :caret="caret"
