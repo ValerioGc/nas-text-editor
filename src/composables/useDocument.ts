@@ -19,6 +19,8 @@ export function useDocument() {
   const notice = ref<Notice | null>(null);
   const conflict = ref(false);
   const naming = ref(false);
+  /** A file or a new text is on screen, otherwise the start page offers to open or create one. */
+  const opened = ref(false);
   const waiting = ref<(() => void) | null>(null);
 
   const name = computed(() => (path.value ? nameOf(path.value) : ''));
@@ -41,6 +43,7 @@ export function useDocument() {
     text.value = next.text;
     format.value = next.format;
     modified.value = false;
+    opened.value = true;
     clearDraft();
   }
 
@@ -104,6 +107,15 @@ export function useDocument() {
       error.value = null;
       notice.value = null;
       show({ path: null, tag: '', text: '', format: { ...NEW_FORMAT } });
+    });
+  }
+
+  function close() {
+    leaving(() => {
+      error.value = null;
+      notice.value = null;
+      show({ path: null, tag: '', text: '', format: { ...NEW_FORMAT } });
+      opened.value = false;
     });
   }
 
@@ -212,6 +224,7 @@ export function useDocument() {
   return {
     busy,
     choose,
+    close,
     conflict,
     create,
     discard,
@@ -224,6 +237,7 @@ export function useDocument() {
     name,
     naming,
     notice,
+    opened,
     path,
     save,
     saveAs,

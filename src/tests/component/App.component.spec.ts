@@ -85,6 +85,7 @@ it('follows the shortcuts and leaves the other keys to the browser', async () =>
 
 it('asks before losing changes and before overwriting those of others', async () => {
   await find('text').setValue('mine');
+  await find('actions').trigger('click');
   await find('new').trigger('click');
   expect(find('discard_dialog').text()).toContain('notes.txt');
   await find('discard_dialog').get('button').trigger('click');
@@ -107,5 +108,53 @@ it('remembers whether long lines wrap', async () => {
   expect(find('text').attributes('wrap')).toBe('off');
   wrapper.unmount();
   wrapper = mount(App, { attachTo: document.body });
+  await flushPromises();
   expect(find('text').attributes('wrap')).toBe('off');
+});
+
+it('starts on a page that opens a file or creates one, and goes back there on closing', async () => {
+  wrapper.unmount();
+  window.history.replaceState(null, '', '/');
+  wrapper = mount(App, { attachTo: document.body });
+  await flushPromises();
+  expect(find('home').exists()).toBe(true);
+  expect(find('text').exists()).toBe(false);
+  expect(await press('s')).toBe(true);
+  expect(find('save_as_dialog').exists()).toBe(false);
+
+  await find('home_new').trigger('click');
+  expect(find('home').exists()).toBe(false);
+  expect(wrapper.get('h1').text()).toBe('Senza nome');
+  await find('close').trigger('click');
+  expect(find('home').exists()).toBe(true);
+
+  vi.mocked(pickFile).mockResolvedValueOnce('/disk/docs/notes.txt');
+  await find('home_open').trigger('click');
+  await flushPromises();
+  expect(wrapper.get('h1').text()).toBe('notes.txt');
+});
+
+it('asks before closing a file with unsaved changes', async () => {
+  await find('text').setValue('mine');
+  await find('close').trigger('click');
+  expect(find('discard_dialog').text()).toContain('notes.txt');
+  await find('discard_dialog').get('button').trigger('click');
+  expect(find('home').exists()).toBe(false);
+  expect(find('text').element).toHaveProperty('value', 'mine');
+
+  await find('close').trigger('click');
+  await find('discard_dialog').get('.app_button--primary').trigger('click');
+  expect(find('discard_dialog').exists()).toBe(false);
+  expect(find('home').exists()).toBe(true);
+  expect(sessionStorage.length).toBe(0);
+});
+
+it('shows on the start page why a file did not open', async () => {
+  wrapper.unmount();
+  window.history.replaceState(null, '', '/');
+  read.mockRejectedValueOnce(new FileError('not_text'));
+  wrapper = mount(App, { attachTo: document.body });
+  vi.mocked(pickFile).mockResolvedValueOnce('/disk/photo.png');
+  await press('o');
+  expect(find('home').get('[role="alert"]').text()).toBe('Il file non contiene testo.');
 });

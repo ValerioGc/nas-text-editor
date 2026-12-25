@@ -2,6 +2,7 @@
 
 import { NasConfirmDialog } from '@valeriogc/nas-base-app';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import EditorHome from '@/components/EditorHome.vue';
 import EditorStatus from '@/components/EditorStatus.vue';
 import EditorToolbar from '@/components/EditorToolbar.vue';
 import SaveAsDialog from '@/components/SaveAsDialog.vue';
@@ -19,6 +20,7 @@ const { t } = useI18n();
 const {
   busy,
   choose,
+  close,
   conflict,
   create,
   discard,
@@ -31,6 +33,7 @@ const {
   name,
   naming,
   notice,
+  opened,
   path,
   save,
   saveAs,
@@ -69,6 +72,8 @@ function shortcut(event: KeyboardEvent) {
   }
   if (key === 'o') {
     void choose();
+  } else if (!opened.value) {
+    return;
   } else if (event.shiftKey) {
     startNaming();
   } else if (canSave.value) {
@@ -83,29 +88,33 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut));
 
 <template>
   <main class="editor app_surface">
-    <EditorToolbar
-      v-model:wrap="wrap"
-      :name="name"
-      :folder="folder"
-      :modified="modified"
-      :busy="busy"
-      :can-save="canSave"
-      @create="create"
-      @open="choose"
-      @save="save()"
-      @save-as="startNaming"
-    />
+    <template v-if="opened">
+      <EditorToolbar
+        v-model:wrap="wrap"
+        :name="name"
+        :folder="folder"
+        :modified="modified"
+        :busy="busy"
+        :can-save="canSave"
+        @close="close"
+        @create="create"
+        @open="choose"
+        @save="save()"
+        @save-as="startNaming"
+      />
 
-    <EditorText v-model:caret="caret" :text="text" :label="t.content" :wrap="wrap" @edit="edit" />
+      <EditorText v-model:caret="caret" :text="text" :label="t.content" :wrap="wrap" @edit="edit" />
 
-    <EditorStatus
-      :caret="caret"
-      :characters="text.length"
-      :format="format"
-      :busy="busy"
-      :error="naming ? null : error"
-      :notice="notice"
-    />
+      <EditorStatus
+        :caret="caret"
+        :characters="text.length"
+        :format="format"
+        :busy="busy"
+        :error="naming ? null : error"
+        :notice="notice"
+      />
+    </template>
+    <EditorHome v-else :busy="busy" :error="error" @create="create" @open="choose" />
 
     <SaveAsDialog
       v-if="naming"

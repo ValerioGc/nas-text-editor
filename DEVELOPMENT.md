@@ -10,7 +10,7 @@ Use the Composition API with `<script setup lang="ts">`, imports through the `@/
 
 The application has no access to the disks. `src/services/files.ts` calls File Manager on the origin of the launcher, with the session of the console. `GET` and `PUT /apps/nas-file-manager/api/contents` read and replace a file, `POST .../api/uploads` creates one. File Manager confines the paths to the disks, writes in one step and compares the `ETag` of the version read, so every rule on the files stays there. It needs a version of File Manager with `api/contents`.
 
-`src/composables/useDocument.ts` holds the open file and decides when to ask before losing something. `src/utils/textFormat.ts` turns bytes into text and back without changing what was not edited. `src/services/draft.ts` keeps the unsaved text in `sessionStorage`, because the launcher removes the frame of a closed application without asking it.
+`src/composables/useDocument.ts` holds the open file and decides when to ask before losing something. Its `opened` is false until a file, a new text or a recovered draft is shown, and `App.vue` shows `EditorHome.vue` meanwhile. `close()` goes back there once the unsaved changes are given up. `src/utils/textFormat.ts` turns bytes into text and back without changing what was not edited. `src/services/draft.ts` keeps the unsaved text in `sessionStorage`, because the launcher removes the frame of a closed application without asking it.
 
 `EditorText.vue` writes a tab with `document.execCommand`, deprecated but still the only way to insert text that the browser can undo.
 

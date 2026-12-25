@@ -4,7 +4,8 @@ External application for the NAS launcher that opens, changes and creates plain 
 txt, md, csv, ini or yaml. It is deliberately simple, with no formatting and no editing commands
 beyond those of the browser.
 
-- **New**, **Open**, **Save** and **Save as**, with the file picker of the NAS. `Ctrl+O`, `Ctrl+S` and `Ctrl+Shift+S` do the same, also with `Cmd`.
+- With no file open a start page offers **Open file** and **New file**. With a file open the toolbar keeps **Save**, the menu of the other actions (**New**, **Open**, **Save as**) and the button that closes the file and goes back to the start page.
+- Files are opened with the file picker of the NAS. The first save of a new text opens the folder picker of File Manager at once, and the name is set in the same window. `Ctrl+O`, `Ctrl+S` and `Ctrl+Shift+S` do the same, also with `Cmd`.
 - A double click on a text file in File Manager opens it here.
 - The status bar shows line, column, characters, line endings and encoding. `Tab` writes a tab and `Shift+Tab` leaves the text.
 - Encoding (UTF-8, UTF-16 with a mark, Windows-1252) and line endings stay those of the file. A file whose encoding lacks a character just written is saved as UTF-8, and the status bar says so.

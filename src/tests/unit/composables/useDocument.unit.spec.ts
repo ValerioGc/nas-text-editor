@@ -234,3 +234,36 @@ it('lets the browser warn only about unsaved changes', async () => {
   document.edit('mine');
   expect(leave()).toBe(true);
 });
+
+it('is closed until a file or a new text is opened, and closes only once changes are given up', async () => {
+  const document = start();
+  expect(document.opened.value).toBe(false);
+  document.create();
+  expect(document.opened.value).toBe(true);
+  document.close();
+  expect(document.opened.value).toBe(false);
+
+  read.mockResolvedValueOnce({ bytes: new TextEncoder().encode('kept'), tag: '"1"' });
+  pick.mockResolvedValueOnce('/disk/notes.txt');
+  await document.choose();
+  await flushPromises();
+  expect(document.opened.value).toBe(true);
+  document.edit('mine');
+  document.close();
+  expect(document.discarding.value).toBe(true);
+  expect(document.opened.value).toBe(true);
+  document.discard();
+  expect(document.opened.value).toBe(false);
+  expect(document.path.value).toBeNull();
+  expect(document.text.value).toBe('');
+  expect(document.modified.value).toBe(false);
+  expect(readDraft()).toBeNull();
+});
+
+it('stays closed when the first file cannot be read', async () => {
+  read.mockRejectedValueOnce(new FileError('not_text'));
+  const document = start('?path=%2Fdisk%2Fphoto.png');
+  await flushPromises();
+  expect(document.opened.value).toBe(false);
+  expect(document.error.value).toBe('not_text');
+});

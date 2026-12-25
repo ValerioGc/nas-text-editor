@@ -59,7 +59,8 @@ async function openInShell(page: Page, location = '', picked = FILE) {
 
 test('a file is opened, changed and saved with its own line endings', async ({ page }) => {
   const { app, nas } = await openInShell(page);
-  await app.getByRole('button', { name: 'Apri' }).click();
+  await expect(app.getByRole('heading', { name: 'Nessun file aperto' })).toBeVisible();
+  await app.getByRole('button', { name: 'Apri file' }).click();
   const text = app.getByRole('textbox', { name: 'Contenuto del file' });
   await expect(text).toHaveValue('prima riga\nseconda');
   await expect(app.getByRole('heading', { name: 'notes.txt' })).toBeVisible();
@@ -78,14 +79,14 @@ test('a file is opened, changed and saved with its own line endings', async ({ p
   await expect(text).not.toHaveValue('prima riga\nseconda\tfine');
 });
 
-test('a new file is created in the chosen folder', async ({ page }) => {
+test('a new file is created in the folder chosen when it is first saved', async ({ page }) => {
   const { app, nas } = await openInShell(page);
+  await app.getByRole('button', { name: 'Nuovo file' }).click();
   await app.getByRole('textbox', { name: 'Contenuto del file' }).fill('lista');
   await app.getByRole('button', { name: 'Salva', exact: true }).click();
 
   const dialog = app.getByRole('dialog', { name: 'Salva con nome' });
-  await expect(dialog.getByRole('button', { name: 'Salva' })).toBeDisabled();
-  await dialog.getByRole('button', { name: 'Scegli cartella' }).click();
+  await expect(dialog.getByTestId('folder')).toHaveText('docs');
   await dialog.getByRole('textbox', { name: 'Nome del file' }).fill('notes.txt');
   await dialog.getByRole('button', { name: 'Salva' }).click();
   await expect(dialog.getByRole('alert')).toContainText('esiste già');
@@ -117,6 +118,7 @@ test('a change made elsewhere is overwritten only on request', async ({ page }) 
 
 test('unsaved text survives the closing of the application', async ({ page }) => {
   const { app } = await openInShell(page);
+  await app.getByRole('button', { name: 'Nuovo file' }).click();
   const text = app.getByRole('textbox', { name: 'Contenuto del file' });
   await text.fill('da non perdere');
   await page.evaluate(() => {
@@ -128,10 +130,31 @@ test('unsaved text survives the closing of the application', async ({ page }) =>
   await expect(text).toHaveValue('da non perdere');
   await expect(app.getByRole('status')).toHaveText('Modifiche non salvate recuperate.');
 
-  await app.getByRole('button', { name: 'Nuovo' }).click();
+  await app.getByRole('button', { name: 'Altre azioni' }).click();
+  await app.getByRole('button', { name: 'Nuovo', exact: true }).click();
   await app
     .getByRole('dialog', { name: 'Modifiche non salvate' })
     .getByRole('button', { name: 'Non salvare' })
     .click();
   await expect(text).toHaveValue('');
+});
+
+test('closing a file goes back to the start page once its changes are given up', async ({
+  page,
+}) => {
+  const { app } = await openInShell(page, `?path=${encodeURIComponent(FILE)}`);
+  const text = app.getByRole('textbox', { name: 'Contenuto del file' });
+  await expect(text).toHaveValue('prima riga\nseconda');
+  await expect(app.getByRole('button', { name: 'Apri file' })).toHaveCount(0);
+
+  await text.fill('bozza');
+  await app.getByRole('button', { name: 'Chiudi file' }).click();
+  const dialog = app.getByRole('dialog', { name: 'Modifiche non salvate' });
+  await dialog.getByRole('button', { name: 'Annulla' }).click();
+  await expect(text).toHaveValue('bozza');
+
+  await app.getByRole('button', { name: 'Chiudi file' }).click();
+  await dialog.getByRole('button', { name: 'Non salvare' }).click();
+  await expect(app.getByRole('heading', { name: 'Nessun file aperto' })).toBeVisible();
+  await expect(text).toHaveCount(0);
 });

@@ -18,8 +18,17 @@ function open(props = {}) {
   });
 }
 
+it('opens the choice of the folder for a text never saved', async () => {
+  pick.mockResolvedValueOnce({ name: 'docs', path: '/disk/docs' });
+  const wrapper = open();
+  await flushPromises();
+  expect(pick).toHaveBeenCalledWith(undefined);
+  expect(wrapper.get('[data-testid="folder"]').text()).toBe('docs');
+});
+
 it('saves only with a valid name and a folder', async () => {
   const wrapper = open();
+  await flushPromises();
   const submit = wrapper.get('button[type="submit"]');
   expect(wrapper.get('input').element.value).toBe('nuovo.txt');
   expect(wrapper.text()).toContain('Nessuna cartella scelta');
@@ -44,6 +53,7 @@ it('starts from the folder of the open file and keeps it when the choice is canc
   const wrapper = open({ name: 'notes.txt', folder: { name: '', path: '/disk' } });
   expect(wrapper.get('input').element.value).toBe('notes.txt');
   expect(wrapper.text()).toContain('Cartella principale del disco');
+  expect(pick).not.toHaveBeenCalled();
   pick.mockResolvedValueOnce(null);
   await wrapper.get('.folder button').trigger('click');
   await flushPromises();
@@ -54,6 +64,7 @@ it('starts from the folder of the open file and keeps it when the choice is canc
 
 it('shows why the folder cannot be chosen or the file cannot be created', async () => {
   const wrapper = open({ error: 'exists' });
+  await flushPromises();
   expect(wrapper.get('[role="alert"]').text()).toContain('esiste già');
   pick.mockRejectedValueOnce(new Error('Launcher unavailable'));
   await wrapper.get('.folder button').trigger('click');

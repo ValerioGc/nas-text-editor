@@ -20,12 +20,16 @@ it('shows the file and asks for each action', async () => {
   for (const [id, event] of [
     ['new', 'create'],
     ['open', 'open'],
-    ['save', 'save'],
     ['save_as', 'saveAs'],
   ] as const) {
+    await wrapper.get('[data-testid="actions"]').trigger('click');
     await wrapper.get(`[data-testid="${id}"]`).trigger('click');
     expect(wrapper.emitted(event), id).toHaveLength(1);
   }
+  await wrapper.get('[data-testid="save"]').trigger('click');
+  expect(wrapper.emitted('save')).toHaveLength(1);
+  await wrapper.get('[data-testid="close"]').trigger('click');
+  expect(wrapper.emitted('close')).toHaveLength(1);
 
   const wrap = wrapper.get('[data-testid="wrap"]');
   expect(wrap.attributes('aria-pressed')).toBe('true');
@@ -39,7 +43,7 @@ it('names a new file and offers only what can be done', async () => {
   });
   expect(wrapper.get('h1').text()).toBe('Senza nome');
   expect(wrapper.get('[data-testid="save"]').attributes('disabled')).toBeDefined();
-  expect(wrapper.get('[data-testid="open"]').attributes('disabled')).toBeUndefined();
+  expect(wrapper.get('[data-testid="close"]').attributes('disabled')).toBeUndefined();
   await wrapper.setProps({ busy: true });
-  expect(wrapper.get('[data-testid="open"]').attributes('disabled')).toBeDefined();
+  expect(wrapper.get('[data-testid="close"]').attributes('disabled')).toBeDefined();
 });

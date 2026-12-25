@@ -1,7 +1,7 @@
 <script setup lang="ts">
 
 import { vNasModal } from '@valeriogc/nas-base-app';
-import { computed, ref, useId } from 'vue';
+import { computed, onMounted, ref, useId } from 'vue';
 import { useI18n } from '@/i18n';
 import { pickFolder } from '@/services/nasShell';
 import type { FileErrorCode, Folder } from '@/types';
@@ -35,6 +35,13 @@ async function chooseFolder() {
     pickerFailed.value = true;
   }
 }
+
+// A text never saved has no folder yet, so the choice of one opens with the dialog.
+onMounted(() => {
+  if (!props.folder) {
+    void chooseFolder();
+  }
+});
 
 function confirm() {
   if (folder.value && valid.value && !props.busy) {

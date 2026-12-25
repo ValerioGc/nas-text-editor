@@ -1,12 +1,10 @@
 <script setup lang="ts">
 
 import { NasIcon } from '@valeriogc/nas-base-app';
-import { computed } from 'vue';
-import newIcon from '@/assets/icons/new.svg?url';
-import openIcon from '@/assets/icons/open.svg?url';
-import saveAsIcon from '@/assets/icons/save-as.svg?url';
+import closeIcon from '@/assets/icons/close.svg?url';
 import saveIcon from '@/assets/icons/save.svg?url';
 import wrapIcon from '@/assets/icons/wrap.svg?url';
+import EditorMenu from '@/components/EditorMenu.vue';
 import { useI18n } from '@/i18n';
 
 interface Props {
@@ -18,15 +16,9 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const emit = defineEmits<{ create: []; open: []; save: []; saveAs: [] }>();
+const emit = defineEmits<{ close: []; create: []; open: []; save: []; saveAs: [] }>();
 const wrap = defineModel<boolean>('wrap', { required: true });
 const { t } = useI18n();
-
-const actions = computed(() => [
-  { id: 'new', label: t.value.newFile, icon: newIcon, run: () => emit('create') },
-  { id: 'open', label: t.value.open, icon: openIcon, run: () => emit('open') },
-  { id: 'save_as', label: t.value.saveAs, icon: saveAsIcon, run: () => emit('saveAs') },
-]);
 
 </script>
 
@@ -55,20 +47,6 @@ const actions = computed(() => [
         <NasIcon :svg="wrapIcon" />
       </button>
       <button
-        v-for="action in actions"
-        :key="action.id"
-        type="button"
-        class="app_button app_button--small"
-        :disabled="props.busy"
-        :aria-label="action.label"
-        :title="action.label"
-        :data-testid="action.id"
-        @click="action.run"
-      >
-        <NasIcon :svg="action.icon" />
-        <span class="label">{{ action.label }}</span>
-      </button>
-      <button
         type="button"
         class="app_button app_button--small app_button--primary"
         :disabled="props.busy || !props.canSave"
@@ -79,6 +57,23 @@ const actions = computed(() => [
       >
         <NasIcon :svg="saveIcon" />
         <span class="label">{{ t.save }}</span>
+      </button>
+      <EditorMenu
+        :busy="props.busy"
+        @create="emit('create')"
+        @open="emit('open')"
+        @save-as="emit('saveAs')"
+      />
+      <button
+        type="button"
+        class="app_button app_button--small"
+        :disabled="props.busy"
+        :aria-label="t.close"
+        :title="t.close"
+        data-testid="close"
+        @click="emit('close')"
+      >
+        <NasIcon :svg="closeIcon" />
       </button>
     </div>
   </header>
