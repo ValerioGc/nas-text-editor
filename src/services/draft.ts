@@ -14,8 +14,8 @@ function isDraft(value: unknown): value is Draft {
 }
 
 /**
- * Keeps the text not saved yet for the life of the browser tab. The launcher closes an application
- * without asking it, so the text is offered again the next time the editor opens.
+ * Keeps the unsaved text for the life of the browser tab, since the launcher closes an application
+ * without asking it.
  */
 export function storeDraft(draft: Draft): void {
   try {

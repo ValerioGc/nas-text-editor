@@ -39,7 +39,6 @@ function insertTab() {
   document.execCommand('insertText', false, '\t');
 }
 
-/** Starts a text just opened from its first line, ready to be written. */
 function begin() {
   if (area.value) {
     area.value.setSelectionRange(0, 0);

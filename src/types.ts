@@ -31,7 +31,6 @@ export interface FileContent {
   tag: string;
 }
 
-/** Text not saved yet, with what is needed to save it later */
 export interface Draft {
   path: string | null;
   tag: string;
