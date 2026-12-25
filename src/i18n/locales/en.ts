@@ -30,7 +30,7 @@ export const en = {
   discard: 'Do not save',
   changedTitle: 'File changed elsewhere',
   changedMessage:
-    'The file changed on the NAS after it was opened. Overwriting it loses those changes.',
+    'The file changed on the NAS after it was opened. Overwriting it discards those changes.',
   overwrite: 'Overwrite',
   encodings: {
     'utf-8': 'UTF-8',

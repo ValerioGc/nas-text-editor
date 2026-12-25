@@ -30,7 +30,7 @@ export const it = {
   discard: 'Non salvare',
   changedTitle: 'File modificato altrove',
   changedMessage:
-    'Il file è cambiato sul NAS dopo l’apertura. Sovrascrivendolo, quelle modifiche andranno perse.',
+    'Il file è cambiato sul NAS dopo l’apertura. La sovrascrittura elimina quelle modifiche.',
   overwrite: 'Sovrascrivi',
   encodings: {
     'utf-8': 'UTF-8',
