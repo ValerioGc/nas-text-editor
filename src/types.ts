@@ -48,3 +48,11 @@ export interface Folder {
   name: string;
   path: string;
 }
+
+/** A change of the text size, with no size when the limit is reached */
+export interface SizeAction {
+  id: string;
+  label: string;
+  icon: string;
+  size: number | null;
+}

@@ -6,7 +6,7 @@ import EditorText from '@/components/EditorText.vue';
 function open(text = 'one\ntwo\nthree') {
   return mount(EditorText, {
     attachTo: document.body,
-    props: { text, label: 'Contenuto', wrap: true, caret: { line: 1, column: 1 } },
+    props: { text, label: 'Contenuto', size: 14, wrap: true, caret: { line: 1, column: 1 } },
   });
 }
 
@@ -54,4 +54,12 @@ it('writes a tab with the key and wraps on request', async () => {
   expect(area.attributes('wrap')).toBe('soft');
   await wrapper.setProps({ wrap: false });
   expect(area.attributes('wrap')).toBe('off');
+});
+
+it('writes the text in the size it is given', async () => {
+  const wrapper = open();
+  const area = wrapper.get('textarea');
+  expect(area.element.style.fontSize).toBe('14px');
+  await wrapper.setProps({ size: 20 });
+  expect(area.element.style.fontSize).toBe('20px');
 });

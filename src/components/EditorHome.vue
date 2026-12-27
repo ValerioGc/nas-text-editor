@@ -58,6 +58,10 @@ const { t } = useI18n();
   min-height: 0;
   background: var(--nas-surface);
 
+  :root[data-nas-glass='true'] & {
+    background: transparent;
+  }
+
   p {
     margin: 0;
   }

@@ -8,13 +8,15 @@ import openIcon from '@/assets/icons/open.svg?url';
 import saveAsIcon from '@/assets/icons/save-as.svg?url';
 import { usePopup } from '@/composables/usePopup';
 import { useI18n } from '@/i18n';
+import type { SizeAction } from '@/types';
 
 interface Props {
   busy: boolean;
+  sizes: SizeAction[];
 }
 
 const props = defineProps<Props>();
-const emit = defineEmits<{ create: []; open: []; saveAs: [] }>();
+const emit = defineEmits<{ create: []; open: []; resize: [size: number | null]; saveAs: [] }>();
 const { t } = useI18n();
 const { expanded, root, trigger, close } = usePopup();
 const id = useId();
@@ -67,6 +69,18 @@ function choose(run: () => void) {
         <span class="menu_label">{{ action.label }}</span>
         <kbd v-if="action.keys">{{ action.keys }}</kbd>
       </button>
+      <button
+        v-for="action in props.sizes"
+        :key="action.id"
+        type="button"
+        class="menu_action menu_size"
+        :disabled="action.size === null"
+        :data-testid="`menu_${action.id}`"
+        @click="emit('resize', action.size)"
+      >
+        <NasIcon :svg="action.icon" />
+        <span class="menu_label">{{ action.label }}</span>
+      </button>
     </div>
   </div>
 </template>
@@ -113,6 +127,13 @@ function choose(run: () => void) {
 
   .app_icon {
     --app-icon-size: #{$icon_size};
+  }
+}
+
+// Only where the toolbar has no room for them. The menu stays open to try more sizes.
+@media (min-width: #{$nas_mobile_breakpoint + 1px}) {
+  .menu_size {
+    display: none;
   }
 }
 

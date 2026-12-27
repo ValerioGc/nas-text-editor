@@ -6,6 +6,7 @@ import type { CaretPosition } from '@/types';
 interface Props {
   text: string;
   label: string;
+  size: number;
   wrap: boolean;
 }
 
@@ -65,6 +66,7 @@ watch(
   <textarea
     ref="area"
     class="text app_scroll"
+    :style="{ fontSize: `${props.size}px` }"
     :value="props.text"
     :aria-label="props.label"
     :wrap="props.wrap ? 'soft' : 'off'"
@@ -91,7 +93,6 @@ watch(
   background: var(--nas-surface);
   color: $foreground;
   font-family: ui-monospace, 'Cascadia Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
-  font-size: 14px;
   line-height: 1.55;
   resize: none;
   tab-size: 4;

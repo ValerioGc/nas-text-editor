@@ -158,3 +158,46 @@ test('closing a file goes back to the start page once its changes are given up',
   await expect(app.getByRole('heading', { name: 'Nessun file aperto' })).toBeVisible();
   await expect(text).toHaveCount(0);
 });
+
+test('the text grows and shrinks up to its limits, and stays so in a new file', async ({
+  page,
+}) => {
+  const { app } = await openInShell(page, `?path=${encodeURIComponent(FILE)}`);
+  const text = app.getByRole('textbox', { name: 'Contenuto del file' });
+  const smaller = app.getByRole('button', { name: 'Riduci testo' });
+  const larger = app.getByRole('button', { name: 'Ingrandisci testo' });
+  await expect(text).toHaveCSS('font-size', '14px');
+
+  await smaller.click();
+  await smaller.click();
+  await expect(text).toHaveCSS('font-size', '10px');
+  await expect(smaller).toBeDisabled();
+
+  while (await larger.isEnabled()) {
+    await larger.click();
+  }
+  await expect(text).toHaveCSS('font-size', '32px');
+  await expect(smaller).toBeEnabled();
+
+  await app.getByRole('button', { name: 'Chiudi file' }).click();
+  await app.getByRole('button', { name: 'Nuovo file' }).click();
+  await expect(text).toHaveCSS('font-size', '32px');
+});
+
+test('a narrow screen keeps the sizes of the text in the menu', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  const { app } = await openInShell(page, `?path=${encodeURIComponent(FILE)}`);
+  const text = app.getByRole('textbox', { name: 'Contenuto del file' });
+  const larger = app.getByRole('button', { name: 'Ingrandisci testo' });
+  await expect(text).toBeVisible();
+  await expect(larger).toHaveCount(0);
+
+  await app.getByRole('button', { name: 'Altre azioni' }).click();
+  await larger.click();
+  await larger.click();
+  await expect(text).toHaveCSS('font-size', '18px');
+
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await expect(app.getByTestId('text_larger')).toBeVisible();
+  await expect(app.getByTestId('menu_text_larger')).toBeHidden();
+});

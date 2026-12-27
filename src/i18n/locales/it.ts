@@ -13,6 +13,8 @@ export const it = {
   createFile: 'Nuovo file',
   actions: 'Altre azioni',
   close: 'Chiudi file',
+  textSmaller: 'Riduci testo',
+  textLarger: 'Ingrandisci testo',
   wrap: 'A capo automatico',
   loading: 'Operazione in corso',
   position: 'Riga {line}, colonna {column}',

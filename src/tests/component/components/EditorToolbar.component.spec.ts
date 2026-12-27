@@ -8,6 +8,7 @@ const props = {
   modified: true,
   busy: false,
   canSave: true,
+  size: 14,
   wrap: true,
 };
 
@@ -35,6 +36,23 @@ it('shows the file and asks for each action', async () => {
   expect(wrap.attributes('aria-pressed')).toBe('true');
   await wrap.trigger('click');
   expect(wrapper.emitted('update:wrap')).toEqual([[false]]);
+});
+
+it('changes the size of the text up to its limits, before the wrap', async () => {
+  const wrapper = mount(EditorToolbar, { props });
+  const smaller = wrapper.get<HTMLButtonElement>('[data-testid="text_smaller"]');
+  const larger = wrapper.get<HTMLButtonElement>('[data-testid="text_larger"]');
+  const order = wrapper.findAll('.actions > button').map((item) => item.attributes('data-testid'));
+  expect(order.slice(0, 3)).toEqual(['text_smaller', 'text_larger', 'wrap']);
+
+  await smaller.trigger('click');
+  await larger.trigger('click');
+  expect(wrapper.emitted('update:size')).toEqual([[12], [14]]);
+
+  await wrapper.setProps({ size: 10 });
+  expect([smaller.element.disabled, larger.element.disabled]).toEqual([true, false]);
+  await wrapper.setProps({ size: 32 });
+  expect([smaller.element.disabled, larger.element.disabled]).toEqual([false, true]);
 });
 
 it('names a new file and offers only what can be done', async () => {

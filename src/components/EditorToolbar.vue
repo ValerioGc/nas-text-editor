@@ -1,11 +1,16 @@
 <script setup lang="ts">
 
 import { NasIcon } from '@valeriogc/nas-base-app';
+import { computed } from 'vue';
 import closeIcon from '@/assets/icons/close.svg?url';
 import saveIcon from '@/assets/icons/save.svg?url';
+import largerIcon from '@/assets/icons/text-larger.svg?url';
+import smallerIcon from '@/assets/icons/text-smaller.svg?url';
 import wrapIcon from '@/assets/icons/wrap.svg?url';
 import EditorMenu from '@/components/EditorMenu.vue';
 import { useI18n } from '@/i18n';
+import type { SizeAction } from '@/types';
+import { nextTextSize } from '@/utils/textSize';
 
 interface Props {
   name: string;
@@ -17,8 +22,30 @@ interface Props {
 
 const props = defineProps<Props>();
 const emit = defineEmits<{ close: []; create: []; open: []; save: []; saveAs: [] }>();
+const size = defineModel<number>('size', { required: true });
 const wrap = defineModel<boolean>('wrap', { required: true });
 const { t } = useI18n();
+
+const sizes = computed<SizeAction[]>(() => [
+  {
+    id: 'text_smaller',
+    label: t.value.textSmaller,
+    icon: smallerIcon,
+    size: nextTextSize(size.value, -1),
+  },
+  {
+    id: 'text_larger',
+    label: t.value.textLarger,
+    icon: largerIcon,
+    size: nextTextSize(size.value, 1),
+  },
+]);
+
+function resize(value: number | null) {
+  if (value !== null) {
+    size.value = value;
+  }
+}
 
 </script>
 
@@ -35,6 +62,19 @@ const { t } = useI18n();
     </div>
 
     <div class="actions">
+      <button
+        v-for="action in sizes"
+        :key="action.id"
+        type="button"
+        class="app_button app_button--small text_size"
+        :disabled="action.size === null"
+        :aria-label="action.label"
+        :title="action.label"
+        :data-testid="action.id"
+        @click="resize(action.size)"
+      >
+        <NasIcon :svg="action.icon" />
+      </button>
       <button
         type="button"
         class="app_button app_button--small"
@@ -60,8 +100,10 @@ const { t } = useI18n();
       </button>
       <EditorMenu
         :busy="props.busy"
+        :sizes="sizes"
         @create="emit('create')"
         @open="emit('open')"
+        @resize="resize"
         @save-as="emit('saveAs')"
       />
       <button
@@ -129,7 +171,8 @@ const { t } = useI18n();
 }
 
 @media (max-width: $nas_mobile_breakpoint) {
-  .label {
+  .label,
+  .text_size {
     display: none;
   }
 

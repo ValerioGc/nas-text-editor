@@ -6,8 +6,13 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
+const sizes = [
+  { id: 'text_smaller', label: 'Riduci testo', icon: 'smaller.svg', size: null },
+  { id: 'text_larger', label: 'Ingrandisci testo', icon: 'larger.svg', size: 12 },
+];
+
 function open(busy = false) {
-  return mount(EditorMenu, { props: { busy }, attachTo: document.body });
+  return mount(EditorMenu, { props: { busy, sizes }, attachTo: document.body });
 }
 
 it('lists the actions on a file with their shortcuts and closes after one is chosen', async () => {
@@ -29,6 +34,19 @@ it('lists the actions on a file with their shortcuts and closes after one is cho
   await wrapper.get('[data-testid="open"]').trigger('click');
   expect(wrapper.emitted('open')).toHaveLength(1);
   expect(wrapper.find('[data-testid="open"]').exists()).toBe(false);
+  wrapper.unmount();
+});
+
+it('changes the size of the text and stays open to go on', async () => {
+  const wrapper = open();
+  await wrapper.get('[data-testid="actions"]').trigger('click');
+  const smaller = wrapper.get<HTMLButtonElement>('[data-testid="menu_text_smaller"]');
+  const larger = wrapper.get('[data-testid="menu_text_larger"]');
+  expect(smaller.element.disabled).toBe(true);
+  expect(larger.text()).toBe('Ingrandisci testo');
+  await larger.trigger('click');
+  await larger.trigger('click');
+  expect(wrapper.emitted('resize')).toEqual([[12], [12]]);
   wrapper.unmount();
 });
 

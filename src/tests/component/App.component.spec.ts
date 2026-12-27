@@ -112,6 +112,19 @@ it('remembers whether long lines wrap', async () => {
   expect(find('text').attributes('wrap')).toBe('off');
 });
 
+it('remembers the size of the text', async () => {
+  const area = () => find('text').element as HTMLElement;
+  expect(area().style.fontSize).toBe('14px');
+  await find('text_larger').trigger('click');
+  await find('text_larger').trigger('click');
+  await find('text_smaller').trigger('click');
+  expect(area().style.fontSize).toBe('16px');
+  wrapper.unmount();
+  wrapper = mount(App, { attachTo: document.body });
+  await flushPromises();
+  expect(area().style.fontSize).toBe('16px');
+});
+
 it('starts on a page that opens a file or creates one, and goes back there on closing', async () => {
   wrapper.unmount();
   window.history.replaceState(null, '', '/');

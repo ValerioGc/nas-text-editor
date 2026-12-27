@@ -12,8 +12,10 @@ import { useNasLauncherContext } from '@/composables/useNasLauncherContext';
 import { useI18n } from '@/i18n';
 import type { CaretPosition, Folder } from '@/types';
 import { folderLabel, folderOf, nameOf } from '@/utils/paths';
+import { readTextSize } from '@/utils/textSize';
 
 const WRAP_KEY = 'nas-text-editor-wrap';
+const SIZE_KEY = 'nas-text-editor-size';
 
 useNasLauncherContext();
 const { t } = useI18n();
@@ -44,6 +46,7 @@ const {
 
 const caret = ref<CaretPosition>({ line: 1, column: 1 });
 const wrap = ref(localStorage.getItem(WRAP_KEY) !== 'off');
+const size = ref(readTextSize(localStorage.getItem(SIZE_KEY)));
 
 const canSave = computed(() => modified.value || path.value === null);
 const folder = computed(() => (path.value ? folderLabel(folderOf(path.value)) : ''));
@@ -57,6 +60,7 @@ const discardMessage = computed(() =>
 );
 
 watch(wrap, (value) => localStorage.setItem(WRAP_KEY, value ? 'on' : 'off'));
+watch(size, (value) => localStorage.setItem(SIZE_KEY, String(value)));
 
 function shortcut(event: KeyboardEvent) {
   if (!(event.ctrlKey || event.metaKey) || event.altKey) {
@@ -90,6 +94,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut));
   <main class="editor app_surface">
     <template v-if="opened">
       <EditorToolbar
+        v-model:size="size"
         v-model:wrap="wrap"
         :name="name"
         :folder="folder"
@@ -103,7 +108,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', shortcut));
         @save-as="startNaming"
       />
 
-      <EditorText v-model:caret="caret" :text="text" :label="t.content" :wrap="wrap" @edit="edit" />
+      <EditorText
+        v-model:caret="caret"
+        :text="text"
+        :label="t.content"
+        :size="size"
+        :wrap="wrap"
+        @edit="edit"
+      />
 
       <EditorStatus
         :caret="caret"
