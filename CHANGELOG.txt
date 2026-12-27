@@ -2,6 +2,12 @@
 
 All notable changes to nas-text-editor are documented in this file.
 
+## [0.9.3]
+
+### Added
+
+- Implement text resizing functionality with buttons for larger and smaller text.
+
 ## [0.9.2]
 
 ### Added
