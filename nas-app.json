@@ -3,7 +3,7 @@
   "app": {
     "id": "nas-text-editor",
     "name": "Text Editor",
-    "version": "0.9.3",
+    "version": "0.9.4",
     "icon": "icon.svg",
     "category": "storage",
     "system": false

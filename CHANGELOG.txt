@@ -2,6 +2,12 @@
 
 All notable changes to nas-text-editor are documented in this file.
 
+## [0.9.4]
+
+### Changed
+
+- Remove draft management and update related functionality.
+
 ## [0.9.3]
 
 ### Added
