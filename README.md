@@ -11,7 +11,7 @@ beyond those of the browser.
 - The status bar shows line, column, characters, line endings and encoding. `Tab` writes a tab and `Shift+Tab` leaves the text.
 - Encoding (UTF-8, UTF-16 with a mark, Windows-1252) and line endings stay those of the file. A file whose encoding lacks a character just written is saved as UTF-8, and the status bar says so.
 - A file changed on the NAS after it was opened is overwritten only after a confirmation. **Save as** never replaces an existing file.
-- Text not saved yet stays in the browser tab, so closing the application or reloading the launcher does not lose it. Closing the browser tab does, after a warning.
+- Closing the application or ending its process discards the text not saved yet, and the next start shows the start page. Reloading or closing the browser tab asks first.
 
 Files can be up to 5 MB. A file that is not text is refused. A file with mixed line endings is saved
 with the one most lines use.

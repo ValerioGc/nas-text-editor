@@ -1,12 +1,9 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { clearDraft, readDraft, storeDraft } from '@/services/draft';
 import { createFile, errorCode, FileError, readFile, replaceFile } from '@/services/files';
 import { pickFile } from '@/services/nasShell';
 import type { FileErrorCode, Notice, TextFormat } from '@/types';
 import { folderOf, nameOf } from '@/utils/paths';
 import { decodeText, encodeText, NEW_FORMAT } from '@/utils/textFormat';
-
-const DRAFT_DELAY = 800;
 
 /** The file being edited, with everything that reads, writes or replaces it */
 export function useDocument() {
@@ -27,32 +24,20 @@ export function useDocument() {
   const discarding = computed(() => waiting.value !== null);
 
   let tag = '';
-  let timer: ReturnType<typeof setTimeout> | undefined;
-
-  function keepDraft() {
-    clearTimeout(timer);
-    if (modified.value) {
-      storeDraft({ path: path.value, tag, text: text.value, ...format.value });
-    }
-  }
 
   function show(next: { path: string | null; tag: string; text: string; format: TextFormat }) {
-    clearTimeout(timer);
     path.value = next.path;
     tag = next.tag;
     text.value = next.text;
     format.value = next.format;
     modified.value = false;
     opened.value = true;
-    clearDraft();
   }
 
   function edit(value: string) {
     text.value = value;
     modified.value = true;
     notice.value = null;
-    clearTimeout(timer);
-    timer = setTimeout(keepDraft, DRAFT_DELAY);
   }
 
   async function run(work: () => Promise<void>) {
@@ -148,12 +133,6 @@ export function useDocument() {
     format.value = written;
     modified.value = text.value !== content;
     notice.value = converted ? 'converted' : 'saved';
-    if (modified.value) {
-      keepDraft();
-    } else {
-      clearTimeout(timer);
-      clearDraft();
-    }
   }
 
   async function save(overwrite = false) {
@@ -193,32 +172,16 @@ export function useDocument() {
     }
   }
 
-  function recover() {
-    const draft = readDraft();
-    if (!draft) {
-      return;
-    }
-    const { encoding, lineEnding } = draft;
-    show({ ...draft, format: { encoding, lineEnding } });
-    modified.value = true;
-    notice.value = 'recovered';
-    keepDraft();
-  }
-
   onMounted(() => {
     window.addEventListener('beforeunload', warnBeforeLeaving);
-    window.addEventListener('pagehide', keepDraft);
-    recover();
     const linked = new URLSearchParams(window.location.search).get('path');
-    if (linked?.startsWith('/') && linked.length <= 2048 && linked !== path.value) {
-      leaving(() => void load(linked));
+    if (linked?.startsWith('/') && linked.length <= 2048) {
+      void load(linked);
     }
   });
 
   onBeforeUnmount(() => {
-    keepDraft();
     window.removeEventListener('beforeunload', warnBeforeLeaving);
-    window.removeEventListener('pagehide', keepDraft);
   });
 
   return {

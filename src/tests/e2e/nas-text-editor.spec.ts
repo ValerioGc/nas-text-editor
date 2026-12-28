@@ -116,26 +116,23 @@ test('a change made elsewhere is overwritten only on request', async ({ page }) 
   expect(nas.files.get(FILE)?.text).toBe('mia');
 });
 
-test('unsaved text survives the closing of the application', async ({ page }) => {
+test('the application starts from the start page after it is closed with unsaved text', async ({
+  page,
+}) => {
   const { app } = await openInShell(page);
   await app.getByRole('button', { name: 'Nuovo file' }).click();
   const text = app.getByRole('textbox', { name: 'Contenuto del file' });
-  await text.fill('da non perdere');
+  await text.fill('da scartare');
   await page.evaluate(() => {
     const frame = document.querySelector('iframe')!;
     const next = frame.cloneNode() as HTMLIFrameElement;
     frame.remove();
     document.body.append(next);
   });
-  await expect(text).toHaveValue('da non perdere');
-  await expect(app.getByRole('status')).toHaveText('Modifiche non salvate recuperate.');
+  await expect(app.getByRole('heading', { name: 'Nessun file aperto' })).toBeVisible();
+  await expect(text).toHaveCount(0);
 
-  await app.getByRole('button', { name: 'Altre azioni' }).click();
-  await app.getByRole('button', { name: 'Nuovo', exact: true }).click();
-  await app
-    .getByRole('dialog', { name: 'Modifiche non salvate' })
-    .getByRole('button', { name: 'Non salvare' })
-    .click();
+  await app.getByRole('button', { name: 'Nuovo file' }).click();
   await expect(text).toHaveValue('');
 });
 

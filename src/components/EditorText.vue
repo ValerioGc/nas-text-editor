@@ -97,6 +97,10 @@ watch(
   resize: none;
   tab-size: 4;
 
+  :root[data-nas-glass='true'] & {
+    background: transparent;
+  }
+
   // The caret already shows where the keyboard writes.
   &:focus-visible {
     outline: none;

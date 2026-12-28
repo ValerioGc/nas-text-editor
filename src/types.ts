@@ -23,20 +23,12 @@ export type FileErrorCode =
   | 'too_large'
   | 'unavailable';
 
-export type Notice = 'converted' | 'recovered' | 'saved';
+export type Notice = 'converted' | 'saved';
 
 /** Content of a file with the tag of the version read */
 export interface FileContent {
   bytes: Uint8Array;
   tag: string;
-}
-
-export interface Draft {
-  path: string | null;
-  tag: string;
-  text: string;
-  encoding: TextEncoding;
-  lineEnding: LineEnding;
 }
 
 export interface CaretPosition {

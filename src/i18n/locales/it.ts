@@ -48,7 +48,6 @@ export const it = {
   },
   notices: {
     converted: 'File salvato in UTF-8, la codifica precedente non prevedeva alcuni caratteri.',
-    recovered: 'Modifiche non salvate recuperate.',
     saved: 'File salvato.',
   },
   errors: {

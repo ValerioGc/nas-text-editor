@@ -2,7 +2,6 @@ import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { defineComponent, h } from 'vue';
 import { useDocument } from '@/composables/useDocument';
-import { readDraft, storeDraft } from '@/services/draft';
 import { createFile, FileError, readFile, replaceFile } from '@/services/files';
 import { pickFile } from '@/services/nasShell';
 
@@ -189,38 +188,20 @@ it('keeps what is written while the file is being saved', async () => {
   await saving;
   expect(replace).toHaveBeenCalledTimes(1);
   expect(document.modified.value).toBe(true);
-  expect(readDraft()).toMatchObject({ text: 'one two', tag: '"2"' });
+  expect(document.text.value).toBe('one two');
 });
 
-it('recovers the unsaved text after the application is closed', async () => {
+it('gives up what is not saved when the application is closed', async () => {
   const document = await opened();
   document.edit('not saved');
-  expect(readDraft()).toBeNull();
-  vi.advanceTimersByTime(800);
-  expect(readDraft()?.text).toBe('not saved');
-  document.edit('not saved yet');
   wrapper?.unmount();
 
-  const again = start('?path=/disk/notes.txt');
+  const again = start();
   await flushPromises();
-  expect(read).toHaveBeenCalledTimes(1);
-  expect(again.text.value).toBe('not saved yet');
-  expect(again.notice.value).toBe('recovered');
-  replace.mockResolvedValueOnce('"2"');
-  await again.save();
-  expect(replace.mock.calls[0]?.[2]).toBe('"1"');
-  expect(readDraft()).toBeNull();
-});
-
-it('asks before another file takes the place of a recovered text', async () => {
-  storeDraft({ path: null, tag: '', text: 'draft', encoding: 'utf-8', lineEnding: 'lf' });
-  read.mockResolvedValueOnce({ bytes: new TextEncoder().encode('other'), tag: '"1"' });
-  const document = start('?path=/disk/other.txt');
-  expect(document.discarding.value).toBe(true);
-  document.discard();
-  await flushPromises();
-  expect(document.text.value).toBe('other');
-  expect(readDraft()).toBeNull();
+  expect(again.opened.value).toBe(false);
+  expect(again.text.value).toBe('');
+  expect(again.modified.value).toBe(false);
+  expect(sessionStorage.length).toBe(0);
 });
 
 it('lets the browser warn only about unsaved changes', async () => {
@@ -257,7 +238,6 @@ it('is closed until a file or a new text is opened, and closes only once changes
   expect(document.path.value).toBeNull();
   expect(document.text.value).toBe('');
   expect(document.modified.value).toBe(false);
-  expect(readDraft()).toBeNull();
 });
 
 it('stays closed when the first file cannot be read', async () => {

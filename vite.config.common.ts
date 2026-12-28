@@ -96,7 +96,7 @@ export function frontendConfig(command: 'build' | 'serve'): UserConfig {
                   safelist: {
                     // Classes of nas-base-app components and dynamic tone classes
                     standard: [...nasPurgeSafelist, /^tone_/, /^app_/, /^nas_/],
-                    greedy: [/data-theme/],
+                    greedy: [/data-theme/, /data-nas-glass/],
                   },
                   defaultExtractor: (content) =>
                     content
