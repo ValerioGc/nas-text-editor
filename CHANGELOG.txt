@@ -2,6 +2,12 @@
 
 All notable changes to nas-text-editor are documented in this file.
 
+## [0.9.5]
+
+### Fixed
+
+- Update category from storage to media in app manifest.
+
 ## [0.9.4]
 
 ### Changed
