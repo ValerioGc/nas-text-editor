@@ -7,7 +7,7 @@ only what is specific to nas-text-editor, which builds and releases on its own.
 
 ## Identity
 
-- id `nas-text-editor`, category `storage`
+- id `nas-text-editor`, category `media`
 - permissions none beyond the template
 
 ## Specific to this application
